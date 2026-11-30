@@ -33,5 +33,17 @@ jobs:
         run: |
           docker run -d --name estimator -p 127.0.0.1:3000:3000 estimator:test
           trap 'docker logs estimator; docker rm -f estimator' EXIT
-          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:3000/health
-          curl --fail -H 'Content-Type: application/json' -d '{"projectName":"CI","items":[{"serviceId":"seo-audit","quantity":1}]}' http://127.0.0.1:3000/api/estimates
+          ready=false
+          for attempt in {1..30}; do
+            if curl --silent --show-error --fail --max-time 2 http://127.0.0.1:3000/health; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            echo 'Container did not become ready within 30 attempts'
+            exit 1
+          fi
+          curl --silent --show-error --fail -H 'Content-Type: application/json' -d '{"projectName":"CI","items":[{"serviceId":"seo-audit","quantity":1}]}' http://127.0.0.1:3000/api/estimates > estimate.json
+          docker exec estimator node -e "fetch('http://127.0.0.1:3000/api/estimates').then(r=>r.json()).then(rows=>{if(rows.length!==1||rows[0].totalKopecks!==1500000)process.exit(1)})"
