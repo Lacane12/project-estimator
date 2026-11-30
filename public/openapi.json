@@ -3,7 +3,7 @@
   "info": {
     "title": "Project Estimator API",
     "version": "1.0.0",
-    "description": "Учебный конструктор смет SEO, GEO и Директа. Все суммы в копейках RUB. Скидка округляется до ближайшей копейки вверх при половине. НДС и рекламный бюджет не учитываются. API без авторизации предназначен для локальной демонстрации. GitHub Pages публикует только документацию; для Try it out запустите API локально и откройте /docs.",
+    "description": "Учебный конструктор смет SEO, GEO и Директа. Все суммы в копейках RUB. Скидка округляется до ближайшей копейки вверх при половине. НДС и рекламный бюджет не учитываются. API без авторизации предназначен для локальной демонстрации. GitHub Pages публикует только документацию; для Try it out запустите API локально и откройте /docs. Для клиента ЛР7 разрешён CORS с https://lacane12.github.io. Список источников задаётся CORS_ORIGINS.",
     "license": {
       "name": "MIT",
       "url": "https://opensource.org/license/mit/"
@@ -79,6 +79,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Источник запроса Origin не разрешён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -117,6 +127,16 @@
           },
           "500": {
             "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Источник запроса Origin не разрешён",
             "content": {
               "application/json": {
                 "schema": {
@@ -179,6 +199,16 @@
           },
           "500": {
             "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Источник запроса Origin не разрешён",
             "content": {
               "application/json": {
                 "schema": {
@@ -255,6 +285,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Источник запроса Origin не разрешён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       },
@@ -316,6 +356,16 @@
           },
           "500": {
             "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Источник запроса Origin не разрешён",
             "content": {
               "application/json": {
                 "schema": {
@@ -400,6 +450,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Источник запроса Origin не разрешён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       },
@@ -426,6 +486,16 @@
           },
           "500": {
             "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Источник запроса Origin не разрешён",
             "content": {
               "application/json": {
                 "schema": {

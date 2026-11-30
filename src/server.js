@@ -8,7 +8,7 @@ import { calculate, services, InputError } from './domain.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const staticFiles = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'], '/docs': ['swagger.html', 'text/html'], '/openapi.json': ['openapi.json', 'application/json'] };
 
-export function createApp({ dataFile = resolve(root, 'data/estimates.json') } = {}) {
+export function createApp({ dataFile = resolve(root, 'data/estimates.json'), allowedOrigins = (process.env.CORS_ORIGINS || 'https://lacane12.github.io,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173').split(',').map(origin => origin.trim()) } = {}) {
   let estimates = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')) : [];
   if (!Array.isArray(estimates)) throw new Error('Некорректный файл данных');
   function persist(next) {
@@ -21,6 +21,20 @@ export function createApp({ dataFile = resolve(root, 'data/estimates.json') } = 
     const json = (status, value) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(value)); };
     try {
       const path = new URL(req.url, 'http://localhost').pathname;
+      const origin = req.headers.origin;
+      if (origin) {
+        res.setHeader('Vary', 'Origin');
+        if (!allowedOrigins.includes(origin) && origin !== `http://${req.headers.host}`) return json(403, { error: 'Origin не разрешён' });
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Access-Control-Expose-Headers', 'Location');
+      }
+      if (req.method === 'OPTIONS' && (path.startsWith('/api/') || path === '/health')) {
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Max-Age', '600');
+        if (origin && req.headers['access-control-request-private-network'] === 'true') res.setHeader('Access-Control-Allow-Private-Network', 'true');
+        res.writeHead(204); return res.end();
+      }
       if (req.method === 'GET' && staticFiles[path]) {
         const [file, type] = staticFiles[path];
         res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8` });

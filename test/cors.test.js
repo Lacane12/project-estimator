@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createApp } from '../src/server.js';
+
+test('CORS: Pages origin, preflight, ошибки, запрет постороннего origin', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'estimator-cors-'));
+  const origin = 'https://lacane12.github.io';
+  const app = createApp({ dataFile: join(dir, 'data.json'), allowedOrigins: [origin] });
+  app.listen(0, '127.0.0.1'); await once(app, 'listening');
+  t.after(async () => { await new Promise(resolve => app.close(resolve)); rmSync(dir, { recursive: true, force: true }); });
+  const base = `http://127.0.0.1:${app.address().port}`;
+  const preflight = await fetch(`${base}/api/estimates`, { method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type', 'Access-Control-Request-Private-Network': 'true' } });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+  assert.match(preflight.headers.get('access-control-allow-methods'), /DELETE/);
+  assert.equal(preflight.headers.get('access-control-allow-headers'), 'Content-Type');
+  assert.equal(preflight.headers.get('access-control-allow-private-network'), 'true');
+  assert.equal(preflight.headers.get('access-control-allow-credentials'), null);
+  const created = await fetch(`${base}/api/estimates`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ projectName: 'ЛР7', items: [{ serviceId: 'seo-audit', quantity: 1 }] }) });
+  assert.equal(created.status, 201);
+  assert.equal(created.headers.get('access-control-allow-origin'), origin);
+  const error = await fetch(`${base}/api/estimates/absent`, { headers: { Origin: origin } });
+  assert.equal(error.status, 404);
+  assert.equal(error.headers.get('access-control-allow-origin'), origin);
+  const denied = await fetch(`${base}/health`, { headers: { Origin: 'https://untrusted.example' } });
+  assert.equal(denied.status, 403);
+  assert.equal(denied.headers.get('access-control-allow-origin'), null);
+  const sameOrigin = await fetch(`${base}/health`, { headers: { Origin: base } });
+  assert.equal(sameOrigin.status, 200);
+});

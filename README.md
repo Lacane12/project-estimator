@@ -17,3 +17,5 @@ npm start
 Docker: `docker compose up --build -d`.
 
 [Инструкция](docs/guide.md) · [Отчёт](docs/report.md) · [OpenAPI](public/openapi.json)
+
+Клиент ЛР7: [онлайн-конструктор](https://lacane12.github.io/project-estimator-ui/). Сервер поддерживает CORS для https://lacane12.github.io и локальных Vite-портов 5173/4173. Другие источники задаются через CORS_ORIGINS (список origin через запятую).
