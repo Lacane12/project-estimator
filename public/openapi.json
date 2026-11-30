@@ -1,0 +1,699 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Project Estimator API",
+    "version": "1.0.0",
+    "description": "Учебный конструктор смет SEO, GEO и Директа. Все суммы в копейках RUB. Скидка округляется до ближайшей копейки вверх при половине. НДС и рекламный бюджет не учитываются. API без авторизации предназначен для локальной демонстрации. GitHub Pages публикует только документацию; для Try it out запустите API локально и откройте /docs.",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/license/mit/"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Локальный сервер; интерактивные запросы через его /docs"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System",
+      "description": "Состояние сервера"
+    },
+    {
+      "name": "Catalog",
+      "description": "Фиксированный каталог"
+    },
+    {
+      "name": "Estimates",
+      "description": "Расчёт и хранение смет"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "tags": [
+          "System"
+        ],
+        "summary": "Проверка доступности",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Сервер работает",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Маршрут не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/services": {
+      "get": {
+        "operationId": "listServices",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Каталог демонстрационных услуг",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Цены в копейках",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Service"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Маршрут не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estimates/preview": {
+      "post": {
+        "operationId": "previewEstimate",
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "Расчёт без сохранения",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Расчёт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Calculation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ошибка валидации или JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Более 65536 байт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Требуется application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateInput"
+              },
+              "example": {
+                "projectName": "Продвижение магазина",
+                "items": [
+                  {
+                    "serviceId": "seo-audit",
+                    "quantity": 1
+                  },
+                  {
+                    "serviceId": "direct-setup",
+                    "quantity": 2
+                  }
+                ],
+                "discountPercent": 10
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estimates": {
+      "get": {
+        "operationId": "listEstimates",
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "Список сохранённых смет",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Список в порядке создания",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Estimate"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Маршрут не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createEstimate",
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "Создать смету",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Смета сохранена",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estimate"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Путь созданной сметы",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ошибка валидации или JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Более 65536 байт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Требуется application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateInput"
+              },
+              "example": {
+                "projectName": "Продвижение магазина",
+                "items": [
+                  {
+                    "serviceId": "seo-audit",
+                    "quantity": 1
+                  },
+                  {
+                    "serviceId": "direct-setup",
+                    "quantity": 2
+                  }
+                ],
+                "discountPercent": 10
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estimates/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Идентификатор сохранённой сметы"
+        }
+      ],
+      "get": {
+        "operationId": "getEstimate",
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "Получить смету",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Сохранённая смета",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estimate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Смета не найдена",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteEstimate",
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "Удалить смету",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "Удалено, тело отсутствует"
+          },
+          "404": {
+            "description": "Смета не найдена",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Ошибка хранения или сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Service": {
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "name",
+          "unit",
+          "priceKopecks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "seo-audit",
+              "seo-content",
+              "geo-audit",
+              "geo-content",
+              "direct-setup",
+              "direct-support"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "SEO",
+              "GEO",
+              "Директ"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "priceKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000
+          }
+        }
+      },
+      "EstimateInput": {
+        "type": "object",
+        "required": [
+          "projectName",
+          "items"
+        ],
+        "properties": {
+          "projectName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "После обрезки пробелов не должно быть пустым."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "serviceId не должны повторяться. Цены берутся из каталога сервера.",
+            "items": {
+              "type": "object",
+              "required": [
+                "serviceId",
+                "quantity"
+              ],
+              "properties": {
+                "serviceId": {
+                  "type": "string",
+                  "enum": [
+                    "seo-audit",
+                    "seo-content",
+                    "geo-audit",
+                    "geo-content",
+                    "direct-setup",
+                    "direct-support"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              }
+            }
+          },
+          "discountPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 0
+          }
+        }
+      },
+      "Line": {
+        "type": "object",
+        "required": [
+          "serviceId",
+          "name",
+          "category",
+          "unit",
+          "quantity",
+          "priceKopecks",
+          "totalKopecks"
+        ],
+        "properties": {
+          "serviceId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "priceKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000
+          },
+          "totalKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000000
+          }
+        }
+      },
+      "Calculation": {
+        "type": "object",
+        "required": [
+          "projectName",
+          "currency",
+          "items",
+          "discountPercent",
+          "subtotalKopecks",
+          "discountKopecks",
+          "totalKopecks"
+        ],
+        "properties": {
+          "projectName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "RUB"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            }
+          },
+          "discountPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "subtotalKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "discountKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "totalKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000
+          }
+        }
+      },
+      "Estimate": {
+        "type": "object",
+        "required": [
+          "projectName",
+          "currency",
+          "items",
+          "discountPercent",
+          "subtotalKopecks",
+          "discountKopecks",
+          "totalKopecks",
+          "id",
+          "createdAt"
+        ],
+        "properties": {
+          "projectName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "RUB"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            }
+          },
+          "discountPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "subtotalKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "discountKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "totalKopecks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
