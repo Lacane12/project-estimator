@@ -17,3 +17,14 @@
 | Локальная сборка/запуск Docker | Пропущено по указанию пользователя: Docker на ПК не работает |
 
 Docker-проверка оставлена в GitHub Actions на ubuntu-latest. Фактические результаты удалённых запусков указываются отдельно после публикации.
+
+## Проверка GitHub
+
+После исправления ожидания готовности контейнера успешно выполнены:
+
+- [CI: Node 22/24, OpenAPI и Docker smoke-test](https://github.com/Lacane12/project-estimator/actions/runs/46366475560).
+- [Публикация Pages и образа](https://github.com/Lacane12/project-estimator/actions/runs/46366509253).
+- [Swagger UI](https://lacane12.github.io/project-estimator/) и openapi.json возвращают HTTP 200.
+- GHCR: ghcr.io/lacane12/project-estimator, видимость public.
+
+Первый запуск CI завершился ошибкой: HTTP-запрос выполнялся до готовности контейнера. Исправлено явным ожиданием healthcheck; успешный повторный запуск указан выше.
